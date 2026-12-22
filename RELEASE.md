@@ -112,14 +112,15 @@ deactivate
   - benchmark gate
   - rust wheel artifact build target matrix:
     - manylinux2014: `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu`
-    - musllinux_1_2: `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`
+    - manylinux_2_31: `riscv64gc-unknown-linux-gnu`
+    - musllinux_1_2: `x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`, `riscv64gc-unknown-linux-musl`
     - macOS: `x86_64-apple-darwin`, `aarch64-apple-darwin`
     - Windows: `x86_64-pc-windows-msvc`
   - artifact inspection + smoke checks:
     - Linux: `auditwheel show`
     - macOS: `delocate-listdeps`
     - Windows: `delvewheel show`
-    - wheel install smoke (`--only-binary=:all:`), including Linux target-container runtime smoke (QEMU for `aarch64`)
+    - wheel install smoke (`--only-binary=:all:`), including Linux target-container runtime smoke (QEMU for `aarch64` and `riscv64`)
     - sdist source-build smoke (`--no-binary=datefinder`)
   - PyPI publish job
 

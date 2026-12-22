@@ -214,8 +214,8 @@ Rust Portability
 
 - Compiled Rust extensions are platform-specific, they do not run on every system by default.
 - Release wheel targets:
-  - Linux glibc: ``x86_64`` and ``aarch64`` (manylinux2014)
-  - Linux musl: ``x86_64`` and ``aarch64`` (musllinux_1_2)
+  - Linux glibc: ``x86_64`` and ``aarch64`` (manylinux2014), ``riscv64`` (manylinux_2_31)
+  - Linux musl: ``x86_64``, ``aarch64``, and ``riscv64`` (musllinux_1_2)
   - macOS: ``x86_64`` and ``arm64``
   - Windows: ``x86_64``
 - If no compatible wheel is available, ``pip`` builds from source and requires a Rust toolchain.

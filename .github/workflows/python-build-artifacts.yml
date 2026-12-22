@@ -29,12 +29,18 @@ jobs:
           - runner: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             manylinux: manylinux2014
+          - runner: ubuntu-latest
+            target: riscv64gc-unknown-linux-gnu
+            manylinux: manylinux_2_31
           # Linux (musl / Alpine)
           - runner: ubuntu-latest
             target: x86_64-unknown-linux-musl
             manylinux: musllinux_1_2
           - runner: ubuntu-latest
             target: aarch64-unknown-linux-musl
+            manylinux: musllinux_1_2
+          - runner: ubuntu-latest
+            target: riscv64gc-unknown-linux-musl
             manylinux: musllinux_1_2
           # macOS
           - runner: macos-14
@@ -88,8 +94,8 @@ jobs:
       - name: Inspect wheel dependencies (Windows)
         if: ${{ startsWith(matrix.runner, 'windows') }}
         run: delvewheel show dist/*.whl
-      - name: Set up QEMU for Linux aarch64 smoke
-        if: ${{ startsWith(matrix.runner, 'ubuntu') && contains(matrix.target, 'aarch64') }}
+      - name: Set up QEMU for non-x86_64 Linux smoke
+        if: ${{ startsWith(matrix.runner, 'ubuntu') && (contains(matrix.target, 'aarch64') || contains(matrix.target, 'riscv64')) }}
         uses: docker/setup-qemu-action@v3
       - name: Wheel runtime smoke (Linux container target)
         if: ${{ startsWith(matrix.runner, 'ubuntu') }}
@@ -99,8 +105,10 @@ jobs:
           case "${{ matrix.manylinux }}-${{ matrix.target }}" in
             manylinux2014-x86_64-unknown-linux-gnu) IMAGE="quay.io/pypa/manylinux2014_x86_64" ;;
             manylinux2014-aarch64-unknown-linux-gnu) IMAGE="quay.io/pypa/manylinux2014_aarch64" ;;
+            manylinux_2_31-riscv64gc-unknown-linux-gnu) IMAGE="quay.io/pypa/manylinux_2_39_riscv64" ;;
             musllinux_1_2-x86_64-unknown-linux-musl) IMAGE="quay.io/pypa/musllinux_1_2_x86_64" ;;
             musllinux_1_2-aarch64-unknown-linux-musl) IMAGE="quay.io/pypa/musllinux_1_2_aarch64" ;;
+            musllinux_1_2-riscv64gc-unknown-linux-musl) IMAGE="quay.io/pypa/musllinux_1_2_riscv64" ;;
             *) echo "Unsupported Linux target: ${{ matrix.target }} / ${{ matrix.manylinux }}"; exit 1 ;;
           esac
           docker run --rm -v "$PWD/dist:/dist" "$IMAGE" sh -lc '
