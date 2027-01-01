@@ -283,3 +283,13 @@ def test_issue_84_allow_multiline_flag_controls_cross_line_extraction():
         )
         == []
     )
+
+
+def test_v2_day_first_hyphen_month_name():
+    ref = datetime(2026, 3, 20, tzinfo=timezone.utc)
+    assert list(datefinder.find_dates("Published on 8-Jul-2013", base_date=ref)) == [
+        datetime(2013, 7, 8, tzinfo=timezone.utc)
+    ]
+    assert list(datefinder.find_dates("8-Jul-13", base_date=ref)) == [
+        datetime(2013, 7, 8, tzinfo=timezone.utc)
+    ]

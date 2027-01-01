@@ -284,6 +284,25 @@ fn month_first_hyphen_re() -> &'static Regex {
     })
 }
 
+fn day_first_hyphen_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| {
+        let mut aliases: Vec<&str> = month_aliases().iter().map(|(m, _)| *m).collect();
+        aliases.sort_by_key(|m| std::cmp::Reverse(m.len()));
+        aliases.dedup();
+        let escaped = aliases
+            .into_iter()
+            .map(regex::escape)
+            .collect::<Vec<String>>()
+            .join("|");
+        let pattern = format!(
+            r"(?i)\b(?P<day>\d{{1,2}})(?:st|nd|rd|th)?-(?P<month>{})\.?-(?P<year>\d{{4}}|\d{{2}})\b",
+            escaped
+        );
+        Regex::new(&pattern).expect("valid regex")
+    })
+}
+
 fn day_first_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| {
@@ -1093,6 +1112,7 @@ fn parse_raw(
         month_first_re(),
         month_first_hyphen_re(),
         day_first_re(),
+        day_first_hyphen_re(),
         month_day_re(),
     ] {
         for caps in re.captures_iter(text) {
@@ -1118,7 +1138,7 @@ fn parse_raw(
             let day: u32 = caps["day"].parse().unwrap_or_default();
             let year: i32 = caps
                 .name("year")
-                .map(|m| m.as_str().parse().unwrap_or_default())
+                .map(|m| coerce_year(m.as_str().parse().unwrap_or_default(), two_digit_year_pivot))
                 .unwrap_or(reference.year());
             let mut dt = match build_datetime(reference_offset, year, month, day, 0, 0, 0, 0) {
                 Some(x) => x,
